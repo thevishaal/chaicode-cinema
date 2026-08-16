@@ -2,8 +2,11 @@ import "dotenv/config";
 import { z } from "zod";
 
 const envSchema = z.object({
-  PORT: z.coerce.number().default(8080),
+  PORT: z.coerce.number().int().positive().default(8080),
   NODE_ENV: z.string().nonempty(),
+  DATABASE_URL: z.string().startsWith("postgresql", {
+    message: "Must be a valid database connection string",
+  }),
 });
 
 type EnvSchemaType = z.infer<typeof envSchema>;
