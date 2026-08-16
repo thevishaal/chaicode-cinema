@@ -10,7 +10,9 @@
     "start": "node dist/server",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "studio": "drizzle-kit studio"
+    "studio": "drizzle-kit studio",
+    "db:up": "docker-compose up -d",
+    "db:down": "docker-compose down"
   },
   "keywords": [],
   "author": "",
