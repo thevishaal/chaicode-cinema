@@ -1,6 +1,7 @@
 import express, { Application } from "express";
 
 import "./common/db/index";
+import { errorHandler } from "./common/middlewares/error-middleware";
 
 export function createApplication(): Application {
   const app: Application = express();
@@ -15,6 +16,9 @@ export function createApplication(): Application {
       },
     });
   });
+
+  // middlewares
+  app.use(errorHandler);
 
   return app;
 }
