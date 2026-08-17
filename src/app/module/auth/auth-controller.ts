@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import { AuthServices } from "./auth-service";
-import { signUpSchema } from "./dtos/auth-dto";
+import { signInSchema, signUpSchema } from "./dtos/auth-dto";
 import { env } from "../../common/config/env";
 import { ApiResponse } from "../../common/utils/api-response";
 
@@ -32,6 +32,25 @@ export class AuthControllers {
         user,
         accessToken,
       });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  static async singIn(
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> {
+    try {
+      const validatedData = signInSchema.parse(req.body);
+
+      const { user, accessToken, refreshToken } =
+        await AuthServices.singIn(validatedData);
+
+      setRefreshCookie(res, refreshToken);
+
+      ApiResponse.ok(res, "User signin successfully", { user, accessToken });
     } catch (error) {
       next(error);
     }

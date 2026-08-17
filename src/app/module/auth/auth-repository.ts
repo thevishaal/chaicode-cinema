@@ -7,7 +7,7 @@ import { ApiError } from "../../common/utils/api-error";
 export class AuthRepository {
   static async findByEmail(email: string) {
     const [user] = await db
-      .select({ id: usersTable.id })
+      .select()
       .from(usersTable)
       .where(eq(usersTable.email, email));
 

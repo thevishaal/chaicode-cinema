@@ -6,8 +6,8 @@ const router: Router = Router();
 // 1. create an user
 router.post("/sign-up", AuthControllers.signUp);
 
-// // 2. sign-in
-// router.post("/sign-in");
+// 2. sign-in
+router.post("/sign-in", AuthControllers.singIn);
 
 // // 3. verify an user
 // router.get("/verify/:token");

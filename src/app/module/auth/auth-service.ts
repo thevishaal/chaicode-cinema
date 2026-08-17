@@ -2,7 +2,7 @@ import bcrypt from "bcrypt";
 
 import { ApiError } from "../../common/utils/api-error";
 import { AuthRepository } from "./auth-repository";
-import { SignUpInput } from "./dtos/auth-dto";
+import { SignInInput, SignUpInput } from "./dtos/auth-dto";
 import {
   generateAccessToken,
   generateRefreshToken,
@@ -39,5 +39,26 @@ export class AuthServices {
     const refreshToken = generateRefreshToken({ userId: user.id });
 
     return { user, accessToken, refreshToken };
+  }
+
+  static async singIn(data: SignInInput) {
+    const { email, password } = data;
+
+    const existingUser = await AuthRepository.findByEmail(email);
+    if (!existingUser) throw ApiError.unauthorized("Invalid email or password");
+
+    const isMatched = await bcrypt.compare(password, existingUser.password);
+    if (!isMatched) throw ApiError.unauthorized("Invalid email or password");
+
+    const accessToken = generateAccessToken({ userId: existingUser.id });
+    const refreshToken = generateRefreshToken({ userId: existingUser.id });
+
+    const safeUser = {
+      id: existingUser.id,
+      name: existingUser.name,
+      email: existingUser.email,
+    };
+
+    return { user: safeUser, accessToken, refreshToken };
   }
 }
