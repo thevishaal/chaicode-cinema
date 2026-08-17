@@ -13,10 +13,10 @@ router.post("/sign-in", AuthControllers.singIn);
 // router.get("/verify/:token");
 
 // // 4. forgot-password
-// router.post("/forgot-password");
+router.post("/forgot-password", AuthControllers.forgotPassword);
 
 // // 5. reset-password
-// router.post("/reset-token/:token");
+router.post("/reset-password", AuthControllers.resetPassword);
 
 // // 6. change-password
 // router.patch("/change-password");

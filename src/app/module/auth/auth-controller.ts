@@ -1,6 +1,11 @@
 import { Request, Response, NextFunction } from "express";
 import { AuthServices } from "./auth-service";
-import { signInSchema, signUpSchema } from "./dtos/auth-dto";
+import {
+  forgotPasswordSchema,
+  resetPasswordSchema,
+  signInSchema,
+  signUpSchema,
+} from "./dtos/auth-dto";
 import { env } from "../../common/config/env";
 import { ApiResponse } from "../../common/utils/api-response";
 
@@ -51,6 +56,32 @@ export class AuthControllers {
       setRefreshCookie(res, refreshToken);
 
       ApiResponse.ok(res, "User signin successfully", { user, accessToken });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  static async forgotPassword(req: Request, res: Response, next: NextFunction) {
+    try {
+      const validatedData = forgotPasswordSchema.parse(req.body);
+
+      const { message, mockEmailContent } =
+        await AuthServices.forgotPassword(validatedData);
+
+      const data = mockEmailContent;
+
+      ApiResponse.ok(res, message, data);
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  static async resetPassword(req: Request, res: Response, next: NextFunction) {
+    try {
+      const validatedData = resetPasswordSchema.parse(req.body);
+      const { message } = await AuthServices.resetPassword(validatedData);
+
+      ApiResponse.ok(res, message);
     } catch (error) {
       next(error);
     }

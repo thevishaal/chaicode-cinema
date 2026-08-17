@@ -2,13 +2,19 @@ import bcrypt from "bcrypt";
 
 import { ApiError } from "../../common/utils/api-error";
 import { AuthRepository } from "./auth-repository";
-import { SignInInput, SignUpInput } from "./dtos/auth-dto";
+import {
+  ForgotPasswordInput,
+  ResetPasswordInput,
+  SignInInput,
+  SignUpInput,
+} from "./dtos/auth-dto";
 import {
   generateAccessToken,
   generateRefreshToken,
   generateResetToken,
   hashedTokenFn,
 } from "../../common/utils/jwt-utils";
+import { env } from "../../common/config/env";
 
 const SALT_ROUNDS: number = 10;
 
@@ -60,5 +66,53 @@ export class AuthServices {
     };
 
     return { user: safeUser, accessToken, refreshToken };
+  }
+
+  static async forgotPassword(data: ForgotPasswordInput) {
+    const message =
+      "If an account with that email exists, a password reset link has been sent.";
+    const { email } = data;
+
+    const existingUser = await AuthRepository.findByEmail(email);
+    if (!existingUser)
+      return {
+        message,
+      };
+
+    const { rawToken, hashedToken, resetTokenExpiresAt } = generateResetToken();
+
+    await AuthRepository.updateResetToken(
+      existingUser.id,
+      hashedToken,
+      resetTokenExpiresAt,
+    );
+
+    return {
+      message,
+      mockEmailContent: `Click here to reset password: ${env.APP_URL}/api/auth/reset-password?token=${rawToken}`,
+    };
+  }
+
+  static async resetPassword(data: ResetPasswordInput) {
+    const { password, token } = data;
+
+    const hashedResetToken = hashedTokenFn(token);
+    const user = await AuthRepository.findByResetToken(hashedResetToken);
+
+    if (!user) {
+      throw ApiError.badRequest("Invalid or expired reset password token");
+    }
+
+    if (!user.resetTokenExpiresAt || user.resetTokenExpiresAt < new Date()) {
+      throw ApiError.badRequest("Invalid or expired reset password token");
+    }
+
+    const hashedPassword = await bcrypt.hash(password, SALT_ROUNDS);
+
+    await AuthRepository.updatePasswordAndClearToken(user.id, hashedPassword);
+
+    return {
+      message: "Password has been successfully reset. You can now login",
+    };
   }
 }

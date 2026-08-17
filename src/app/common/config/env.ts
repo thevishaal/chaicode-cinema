@@ -7,6 +7,7 @@ const envSchema = z.object({
   DATABASE_URL: z.string().startsWith("postgresql", {
     message: "Must be a valid database connection string",
   }),
+  APP_URL: z.string().nonempty(),
 
   JWT_ACCESS_SECRET: z.string(),
   JWT_REFRESH_SECRET: z.string(),

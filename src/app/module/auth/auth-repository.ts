@@ -41,4 +41,30 @@ export class AuthRepository {
 
     return newUser;
   }
+
+  static async updateResetToken(userId: string, token: string, expAt: Date) {
+    await db
+      .update(usersTable)
+      .set({
+        resetToken: token,
+        resetTokenExpiresAt: expAt,
+      })
+      .where(eq(usersTable.id, userId));
+  }
+
+  static async findByResetToken(token: string) {
+    const [user] = await db
+      .select()
+      .from(usersTable)
+      .where(eq(usersTable.resetToken, token));
+
+    return user;
+  }
+
+  static async updatePasswordAndClearToken(userId: string, password: string) {
+    await db
+      .update(usersTable)
+      .set({ password: password, resetToken: null, resetTokenExpiresAt: null })
+      .where(eq(usersTable.id, userId));
+  }
 }
