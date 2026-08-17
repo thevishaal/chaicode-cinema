@@ -1,5 +1,7 @@
 import express, { Application } from "express";
 
+import "./common/db/index";
+
 export function createApplication(): Application {
   const app: Application = express();
 
