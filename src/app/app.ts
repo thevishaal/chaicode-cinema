@@ -3,6 +3,8 @@ import express, { Application } from "express";
 import "./common/db/index";
 import { errorHandler } from "./common/middlewares/error-middleware";
 
+import AuthRoutes from "./module/auth/auth-route";
+
 export function createApplication(): Application {
   const app: Application = express();
 
@@ -16,6 +18,8 @@ export function createApplication(): Application {
       },
     });
   });
+
+  app.use("/api/auth", AuthRoutes);
 
   // middlewares
   app.use(errorHandler);
