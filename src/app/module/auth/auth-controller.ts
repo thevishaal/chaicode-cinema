@@ -1,6 +1,18 @@
 import { Request, Response, NextFunction } from "express";
 import { AuthServices } from "./auth-service";
 import { signUpSchema } from "./dtos/auth-dto";
+import { env } from "../../common/config/env";
+import { ApiResponse } from "../../common/utils/api-response";
+
+// helper function for setRefreshCookie
+const setRefreshCookie = (res: Response, token: string) => {
+  res.cookie("refreshToken", token, {
+    httpOnly: true,
+    secure: env.NODE_ENV === "production",
+    sameSite: "strict", // prevents csrf attacks
+    maxAge: 7 * 24 * 60 * 60 * 1000, // 7d
+  });
+};
 
 export class AuthControllers {
   static async signUp(
@@ -10,7 +22,16 @@ export class AuthControllers {
   ): Promise<void> {
     try {
       const validatedData = signUpSchema.parse(req.body);
-      await AuthServices.signUp(validatedData);
+      const { user, accessToken, refreshToken } =
+        await AuthServices.signUp(validatedData);
+
+      // set cookie and removeRefreshToken from body
+      setRefreshCookie(res, refreshToken);
+
+      ApiResponse.created(res, "User sign Up successfully", {
+        user,
+        accessToken,
+      });
     } catch (error) {
       next(error);
     }
