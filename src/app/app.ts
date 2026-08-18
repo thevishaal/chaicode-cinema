@@ -3,6 +3,7 @@ import cookieParser from "cookie-parser";
 
 import "./common/db/index";
 import { errorHandler } from "./common/middlewares/error-middleware";
+import { authenticationMiddleware } from "./common/middlewares/authenticate-middleware";
 
 import AuthRoutes from "./module/auth/auth-route";
 
@@ -12,6 +13,7 @@ export function createApplication(): Application {
   // middlewares
   app.use(express.json());
   app.use(cookieParser());
+  app.use(authenticationMiddleware());
 
   // health route
   app.get("/health", (_req: express.Request, res: express.Response) => {

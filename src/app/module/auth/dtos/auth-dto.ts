@@ -20,7 +20,12 @@ export const resetPasswordSchema = z.object({
   token: z.string().nonempty(),
 });
 
+export const changePasswordSchema = z.object({
+  password: z.string().min(8),
+});
+
 export type SignUpInput = z.infer<typeof signUpSchema>;
 export type SignInInput = z.infer<typeof signInSchema>;
 export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
