@@ -6,6 +6,7 @@ import { errorHandler } from "./common/middlewares/error-middleware";
 import { authenticationMiddleware } from "./common/middlewares/authenticate-middleware";
 
 import AuthRoutes from "./module/auth/auth-route";
+import MovieRoutes from "./module/movie/movie-routes";
 
 export function createApplication(): Application {
   const app: Application = express();
@@ -27,6 +28,7 @@ export function createApplication(): Application {
   });
 
   app.use("/api/auth", AuthRoutes);
+  app.use("/api/movies", MovieRoutes);
 
   // middlewares
   app.use(errorHandler);
