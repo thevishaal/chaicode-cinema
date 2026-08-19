@@ -1,0 +1,1 @@
+ALTER TABLE "seats" RENAME COLUMN "isBooked" TO "is_booked";

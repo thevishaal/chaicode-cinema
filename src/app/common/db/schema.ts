@@ -58,6 +58,7 @@ export const showsTable = pg.pgTable(
 export const seatsTable = pg.pgTable("seats", {
   id: pg.serial("id").primaryKey(),
   name: pg.varchar("name", { length: 5 }).notNull().unique(),
+  isBooked: pg.integer("is_booked").notNull().default(0),
   ...timestamps,
 });
 

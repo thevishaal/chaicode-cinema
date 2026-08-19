@@ -7,6 +7,7 @@ import { authenticationMiddleware } from "./common/middlewares/authenticate-midd
 
 import AuthRoutes from "./module/auth/auth-route";
 import MovieRoutes from "./module/movie/movie-routes";
+import BookingRoutes from "./module/booking/booking-routes";
 
 export function createApplication(): Application {
   const app: Application = express();
@@ -29,6 +30,7 @@ export function createApplication(): Application {
 
   app.use("/api/auth", AuthRoutes);
   app.use("/api/movies", MovieRoutes);
+  app.use("/api/bookings", BookingRoutes);
 
   // middlewares
   app.use(errorHandler);

@@ -1,0 +1,1 @@
+ALTER TABLE "seats" ADD COLUMN "isBooked" integer DEFAULT 0 NOT NULL;

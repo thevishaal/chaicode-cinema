@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import { db } from "../../common/db";
 import { moviesTable } from "../../common/db/schema";
 import { MovieInput } from "./dtos/movie-dto";
@@ -19,5 +20,12 @@ export class MovieRepository {
       })
       .returning();
     return movie;
+  }
+
+  static async getMovieById(movieId: number) {
+    return await db
+      .select()
+      .from(moviesTable)
+      .where(eq(moviesTable.id, movieId));
   }
 }
