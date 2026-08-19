@@ -96,6 +96,7 @@ export class AuthRepository {
     const [user] = await db
       .select({
         userId: usersTable.id,
+        isVerified: usersTable.isVerified,
         verificationTokenExpiresAt: usersTable.verificationTokenExpiresAt,
       })
       .from(usersTable)

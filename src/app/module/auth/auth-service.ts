@@ -170,6 +170,10 @@ export class AuthServices {
       throw ApiError.notFound("User not found");
     }
 
+    if (user.isVerified) {
+      return "Email is already verified";
+    }
+
     if (
       !user.verificationTokenExpiresAt ||
       user.verificationTokenExpiresAt < new Date()
